@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Nirvana",
+    "slug": "nirvana-android",
+    "owner": "cassius123",
+    "version": "2.2.0",
+    "android": {
+      "package": "io.livekit.voiceassistantreactnative",
+      "versionCode": 4
+    },
+    "extra": {
+      "eas": {
+        "projectId": "dc760203-fb99-4243-ba45-396efe5b9a8e"
+      }
+    }
+  }
+}

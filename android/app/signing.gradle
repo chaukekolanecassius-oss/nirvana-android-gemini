@@ -1,0 +1,61 @@
+import groovy.json.JsonSlurper
+
+// Never put passwords or keystore contents in this script or Gradle properties.
+def credentialsLocation = System.getenv('NIRVANA_ANDROID_CREDENTIALS')
+def credentialsFile = credentialsLocation
+    ? new File(credentialsLocation)
+    : new File(System.getProperty('user.home'), '.nirvana-private/android-signing/credentials.json')
+def privateKeystore = null
+def privateKeystoreFile = null
+def signingFailure = null
+
+try {
+    if (!credentialsFile.isAbsolute() || !credentialsFile.isFile()) {
+        signingFailure = 'Private Android release credentials are missing. Set NIRVANA_ANDROID_CREDENTIALS to the private credentials.json file.'
+    } else {
+        def credentials = new JsonSlurper().parse(credentialsFile, 'UTF-8')
+        privateKeystore = credentials?.android?.keystore
+        def requiredFields = ['keystorePath', 'keystorePassword', 'keyAlias', 'keyPassword']
+        if (!(privateKeystore instanceof Map) || !requiredFields.every { field ->
+            privateKeystore[field] instanceof String && !privateKeystore[field].isEmpty()
+        }) {
+            signingFailure = 'Private Android release credentials have an invalid format.'
+        } else {
+            privateKeystoreFile = new File(privateKeystore.keystorePath)
+            if (!privateKeystoreFile.isAbsolute() || !privateKeystoreFile.isFile()) {
+                signingFailure = 'The private Android release keystore is unavailable.'
+            }
+        }
+    }
+} catch (Exception ignored) {
+    // JSON parser messages can include source contents. Never attach the cause.
+    signingFailure = 'Private Android release credentials could not be loaded.'
+}
+
+android {
+    signingConfigs {
+        release {
+            if (signingFailure == null) {
+                storeFile = privateKeystoreFile
+                storePassword = privateKeystore.keystorePassword
+                keyAlias = privateKeystore.keyAlias
+                keyPassword = privateKeystore.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig = signingConfigs.release
+        }
+    }
+}
+
+// A missing private file must never silently produce an unsigned release APK.
+// Keep debug builds and Android Studio configuration usable without that file.
+gradle.taskGraph.whenReady { graph ->
+    if (signingFailure != null && graph.allTasks.any { task ->
+        task.project == project && task.name.toLowerCase(Locale.ROOT).contains('release')
+    }) {
+        throw new GradleException(signingFailure)
+    }
+}

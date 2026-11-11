@@ -1,0 +1,3 @@
+Codex access check
+Project: C:\Users\Chauke Cassuis\NIRVANA-Android
+Created at the user's request to verify write access.

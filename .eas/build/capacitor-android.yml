@@ -1,0 +1,21 @@
+build:
+  name: Nirvana native Android preview
+  steps:
+    - eas/checkout
+    - run:
+        name: Install locked native dependencies
+        command: npm ci
+    - run:
+        name: Sync the hosted Nirvana address
+        command: npm run android:sync
+    - run:
+        name: Build the existing Android shell
+        command: |
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+    - eas/upload_artifact:
+        name: Upload Android preview for local signing
+        inputs:
+          type: application-archive
+          path: android/app/build/outputs/apk/debug/app-debug.apk

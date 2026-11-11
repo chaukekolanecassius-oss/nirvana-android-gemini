@@ -1,0 +1,14 @@
+# Nirvana connections
+- [x] Add WhatsApp-style incoming reminder/check-in calls, opt-in controls, quiet hours and call history.
+- [x] Verify real chat-created reminder, decline, snooze, answer controls and preference persistence; 15 tests pass.
+- [ ] Verify answered call audio end-to-end — blocked: browser test has no microphone; voice connection remains unverified.
+- [ ] Closed-app notifications — blocked: Firebase notification connection was skipped; do not claim background delivery.
+- [x] Add searchable service directory, details, and navigation.
+- [x] Add optional private accounts while preserving guest chat and device data.
+- [x] Verify directory filtering, details, account entry, guest return and mobile layout; seven tests pass.
+- [ ] Verify authenticated account flow — blocked: no signed-up user exists for a test session.
+- [x] Gmail: per-user connect, inbox preview, chat check_email/draft_email (drafts only).
+- [ ] Finish Gmail sign-in test — needs the owner to complete Google sign-in in the popup.
+- [ ] Other services — blocked: each needs its own owner setup.
+- [x] Add iPhone/Android native app setup.
+- [ ] Point native app at live address — blocked: user will set it later (NIRVANA_APP_URL).

@@ -1,0 +1,30 @@
+# Only the existing native shell and its build inputs go to Expo.
+*
+!android/
+!android/**
+!native-shell/
+!native-shell/**
+!package.json
+!package-lock.json
+!capacitor.config.ts
+!app.json
+!eas.json
+!.eas/
+!.eas/**
+
+# Local credentials and generated Android output are never build inputs.
+**/local.properties
+**/.gradle/**
+**/build/**
+**/node_modules/**
+**/credentials*.json
+**/*.jks
+**/*.keystore
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.apk
+**/*.aab
+.env
+.env.*
+.git/**

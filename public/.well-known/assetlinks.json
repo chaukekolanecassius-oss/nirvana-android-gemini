@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.livekit.voiceassistantreactnative",
+      "sha256_cert_fingerprints": [
+        "AA:62:33:D0:F1:08:5A:51:93:BD:87:F5:B1:C7:C2:A1:BE:66:38:18:F3:21:EF:13:F9:E1:03:9D:6A:F8:BD:C7"
+      ]
+    }
+  }
+]
