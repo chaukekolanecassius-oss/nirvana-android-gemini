@@ -39,9 +39,15 @@ export const Route = createFileRoute("/connections")({
   component: Connections,
 });
 function ServiceIcon({ service }: { service: ConnectionService }) {
+  const [failedId, setFailedId] = useState<string | null>(null);
+  const src = serviceLogos[service.id];
   return (
     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-card">
-      <img src={serviceLogos[service.id]} alt="" className="h-7 w-7 object-contain" />
+      {src && failedId !== service.id ? (
+        <img src={src} alt="" width={28} height={28} onError={() => setFailedId(service.id)} className="h-7 w-7 object-contain" />
+      ) : (
+        <span aria-hidden="true" className="text-sm font-bold text-muted-foreground">{service.name.split(" ").map(word => word[0]).join("").slice(0, 2)}</span>
+      )}
     </span>
   );
 }

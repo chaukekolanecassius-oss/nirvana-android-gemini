@@ -18,6 +18,7 @@ type LiveState = {
   finalized: boolean | null;
   muted: boolean;
   playbackBlocked: boolean;
+  speechLevel: number;
 };
 
 const initialState: LiveState = {
@@ -27,6 +28,7 @@ const initialState: LiveState = {
   finalized: null,
   muted: false,
   playbackBlocked: false,
+  speechLevel: 0,
 };
 
 export function useLiveVoice(
@@ -76,10 +78,16 @@ export function useLiveVoice(
       context,
       onEvent(event) {
         if (!mounted.current || controller.current !== voice) return;
+        if (event.type === "app.playback.level") {
+          const level = typeof event["level"] === "number" && Number.isFinite(event["level"])
+            ? Math.max(0, Math.min(1, event["level"])) : 0;
+          setCall((previous) => ({ ...previous, speechLevel: level }));
+          return;
+        }
         if (event.type === "app.connected") {
           setCall((previous) => ({ ...previous, status: "connected", hasConnected: true }));
         } else if (event.type === "app.stopping") {
-          setCall((previous) => ({ ...previous, status: "stopping", playbackBlocked: false }));
+          setCall((previous) => ({ ...previous, status: "stopping", playbackBlocked: false, speechLevel: 0 }));
         } else if (event.type === "app.closed") {
           controller.current = null;
           setCall((previous) => ({
@@ -87,6 +95,7 @@ export function useLiveVoice(
             status: "closed",
             muted: false,
             playbackBlocked: false,
+            speechLevel: 0,
             finalized: event.finalized === true,
           }));
         } else if (event.type === "app.playback.blocked" || event.type === "app.playback.resumed") {

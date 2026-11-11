@@ -242,7 +242,7 @@ export function NirvanaIncomingCalls({ children }: { children: ReactNode }) {
       <div className="relative flex flex-1 flex-col items-center justify-center">
         <div className="absolute aspect-square w-[85%] rounded-full blur-2xl" style={{ background: "var(--orb-glow)" }} />
         {phase === "ringing" && <><div className="animate-ripple absolute aspect-square rounded-full border-2 border-ring-soft" style={{ width: "min(60vw, 30dvh)" }} /><div className="animate-ripple absolute aspect-square rounded-full border-2 border-ring-soft" style={{ width: "min(60vw, 30dvh)", animationDelay: "1s" }} /></>}
-        <Orb size="min(54vw, 27dvh)" mood={phase === "ringing" ? "happy" : "listening"} className="animate-orb" />
+        <Orb size="min(54vw, 27dvh)" mood={phase === "ringing" ? "happy" : "listening"} speechLevel={phase === "answered" ? voice.speechLevel : 0} className="animate-orb" />
         <div className="absolute bottom-0 w-full px-8 text-center">
           {phase === "answered" && caption && <p className="mx-auto max-w-xs rounded-2xl bg-glass px-4 py-2 text-sm font-medium backdrop-blur-xl break-words">{caption}</p>}
           {voice.error && <p role="alert" className="mx-auto mt-2 max-w-xs rounded-2xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{voice.error}</p>}

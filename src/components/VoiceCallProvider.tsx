@@ -16,7 +16,6 @@ export const fmtTime = (s: number) => `${String(Math.floor(s / 60)).padStart(2, 
 
 function useVoiceCallState() {
   const [secs, setSecs] = useState(0);
-  const [mood, setMood] = useState<Mood>("idle");
   const [caption, setCaption] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
   const [working, setWorking] = useState(false);
@@ -36,10 +35,9 @@ function useVoiceCallState() {
         return last?.who === who ? [...l.slice(0, -1), { ...last, text: last.text + delta }] : [...l, { who, text: delta.trimStart(), at: clock() }];
       });
       if (who === "nirvana") {
-        setMood("speaking");
         setCaption((c) => (c + delta).slice(-140));
         clearTimeout(quiet.current);
-        quiet.current = setTimeout(() => { setMood("listening"); setCaption(""); }, 1400);
+        quiet.current = setTimeout(() => setCaption(""), 1400);
       } else setCaption("");
     } else if (e.type === "app.delegation.pending") setWorking(true);
     else if (e.type === "app.nirvana.hangup") { setHangingUp(true); setEnded(true); }
@@ -51,6 +49,7 @@ function useVoiceCallState() {
 
   const call = useLiveVoice({ onEvent });
   const live = call.status === "connected";
+  const mood: Mood = live ? call.speechLevel > 0 ? "speaking" : "listening" : "idle";
   const ringing = call.status === "connecting";
   const inCall = ringing || live || call.status === "stopping";
 
@@ -61,11 +60,10 @@ function useVoiceCallState() {
   useEffect(() => {
     if (!live) return;
     if (getPersona().sounds) playConnected();
-    setMood("listening");
     const t = setInterval(() => setSecs((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, [live]);
-  useEffect(() => { if (call.status === "closed") { setMood("idle"); setCaption(""); setWorking(false); setHangingUp(false); } }, [call.status]);
+  useEffect(() => { if (call.status === "closed") { clearTimeout(quiet.current); setCaption(""); setWorking(false); setHangingUp(false); } }, [call.status]);
   useEffect(() => {
     if (inCall) { ownsVoice.current = true; setVoiceBusy(true); }
     else if (ownsVoice.current) { ownsVoice.current = false; setVoiceBusy(false); }
@@ -74,6 +72,7 @@ function useVoiceCallState() {
     return () => clearInterval(timer);
   }, [inCall]);
   useEffect(() => () => {
+    clearTimeout(quiet.current);
     if (ownsVoice.current) { ownsVoice.current = false; setVoiceBusy(false); void setNativeVoiceBusy(isVoiceBusy()).catch(() => {}); }
   }, []);
 

@@ -6,7 +6,7 @@ Nirvana preserves the existing frontend and Capacitor Android shell. Gemini prov
 
 - Live app: https://nirvana-android.expo.app
 - Expo project: https://expo.dev/accounts/cassius123/projects/nirvana-android
-- Production deployment: `nirvana-chat-ready-1111`.
+- Production deployment: `nirvana-speech-icons-1111`.
 - Text model: `gemini-3.5-flash-lite`. Real text passed after `gemini-3.8-flash` returned Google HTTP 503 / high demand.
 - Voice model: `gemini-3.8-live`. Real hosted audio and transcripts passed using a synthetic greeting.
 - Supabase project: https://supabase.com/dashboard/project/jfjbypzjfjwrzsbwudct, named Nirvana, in London.
@@ -81,7 +81,11 @@ Other catalog services show Setup needed until implemented. Important-email chec
 
 ## Verification and remaining acceptance
 
-TypeScript, the Expo Hosting build and 95 web tests across 17 files passed. Tests cover token lifetime/setup constraints, account isolation, origin/auth checks, local action deduplication, cancellation and exact email confirmation. Earlier local validation passed 35 Android unit tests and a debug build. Real production home, text chat, temporary-token setup, voice audio/transcript and unauthenticated private-tool rejection passed. A note was saved through the production browser interface.
+TypeScript, the Expo Hosting build and 101 web tests across 18 files passed. Tests cover token lifetime/setup constraints, account isolation, origin/auth checks, local action deduplication, cancellation, exact email confirmation and playback-driven mouth movement. Earlier local validation passed 35 Android unit tests and a debug build. Real production home, text chat, temporary-token setup, voice audio/transcript and unauthenticated private-tool rejection passed. A note was saved through the production browser interface.
+
+All 27 plugin logos are now bundled under public/service-logos and were verified as loaded on the production Connections page. The original asset metadata is retained untouched. Mouth movement now measures the assistant audio's waveform during playback, rather than looping when transcript text arrives. It follows volume changes and resets on silence, blocked/paused playback, interruption and call end. A real Gemini greeting was played through the actual browser voice client without recording a microphone: 65 distinct speech levels were observed, and transcript-only, pause, interruption and end-of-audio checks passed. Both the main call and answered incoming-call avatars receive the playback level.
+
+These fixes are hosted interface changes. The existing signed Android preview loads the updated Expo site, so its native shell and certificate remain valid without another native build.
 
 Android installation, microphone/speaker behavior, App Links, owner email confirmation/password reset, Google authorization and Samsung incoming-call acceptance remain device/service acceptance work. Synthetic voice validation does not establish microphone capture or speaker playback. Never run incoming-call instrumentation on the user's phone; use a dedicated emulator.
 

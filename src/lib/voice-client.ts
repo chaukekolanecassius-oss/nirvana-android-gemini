@@ -4,6 +4,7 @@ import { encodePcm16, decodePcm16 } from "./pcm-audio";
 import type { LiveEvent } from "@/hooks/use-live-voice";
 import { createEphemeralVoiceTransport } from "./ephemeral-voice-client";
 import type { VoiceTransport } from "./voice-transport";
+import { createPlaybackMeter } from "./playback-meter";
 
 export function createLiveVoice(options: {
   url: string;
@@ -14,6 +15,8 @@ export function createLiveVoice(options: {
   let state: "idle" | "starting" | "active" | "stopping" | "closed" = "idle";
   let socket: WebSocket | VoiceTransport | undefined, microphone: MediaStream | undefined;
   let context: AudioContext | undefined, recorder: AudioWorkletNode | undefined;
+  let analyser: AnalyserNode | undefined;
+  let meter: ReturnType<typeof createPlaybackMeter> | undefined;
   let destination: MediaStreamAudioDestinationNode | undefined,
     source: MediaStreamAudioSourceNode | undefined,
     silence: GainNode | undefined;
@@ -33,6 +36,7 @@ export function createLiveVoice(options: {
     socket.send(JSON.stringify(event));
   }
   function clearPlayback() {
+    meter?.stop();
     for (const buffer of playing) {
       try {
         buffer.stop();
@@ -55,6 +59,7 @@ export function createLiveVoice(options: {
     source?.disconnect();
     silence?.disconnect();
     clearPlayback();
+    analyser?.disconnect();
     if (options.audio.srcObject === destination?.stream) {
       options.audio.pause();
       options.audio.srcObject = null;
@@ -100,7 +105,7 @@ export function createLiveVoice(options: {
     return true;
   }
   function play(encoded: string, rate: number) {
-    if (state !== "active" || !context || !destination) return;
+    if (state !== "active" || !context || !analyser) return;
     if (!Number.isFinite(rate) || rate < 8000 || rate > 48000)
       throw new Error("Invalid audio rate");
     if (nextTime - context.currentTime > 20)
@@ -110,15 +115,17 @@ export function createLiveVoice(options: {
     buffer.copyToChannel(samples, 0);
     const output = context.createBufferSource();
     output.buffer = buffer;
-    output.connect(destination);
+    output.connect(analyser);
     playing.add(output);
     output.onended = () => {
       playing.delete(output);
       output.disconnect();
+      if (!playing.size) meter?.stop();
     };
     nextTime = Math.max(nextTime, context.currentTime + 0.025);
     output.start(nextTime);
     nextTime += buffer.duration;
+    meter?.start();
   }
   async function start() {
     if (state !== "idle") return;
@@ -140,6 +147,16 @@ export function createLiveVoice(options: {
       if (state !== "starting") return;
       destination = context.createMediaStreamDestination();
       options.audio.srcObject = destination.stream;
+      analyser = context.createAnalyser();
+      analyser.fftSize = 512;
+      analyser.connect(destination);
+      meter = createPlaybackMeter({
+        context,
+        analyser,
+        audio: options.audio,
+        hasPlayback: () => playing.size > 0,
+        onLevel: (level) => options.onEvent({ type: "app.playback.level", level }),
+      });
       source = context.createMediaStreamSource(microphone);
       recorder = new AudioWorkletNode(context, "nirvana-recorder");
       silence = context.createGain();

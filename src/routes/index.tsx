@@ -53,7 +53,7 @@ function VoiceCall() {
             <div className="animate-ripple absolute aspect-square rounded-full border-2 border-ring-soft" style={{ width: "min(60vw, 30dvh)", animationDelay: "1s" }} />
           </>
         )}
-        <Orb size="min(54vw, 27dvh)" mood={done ? "happy" : mood} className={ended && !inCall ? "opacity-60 grayscale" : "animate-orb"} />
+        <Orb size="min(54vw, 27dvh)" mood={done ? "happy" : mood} speechLevel={call.speechLevel} className={ended && !inCall ? "opacity-60 grayscale" : "animate-orb"} />
         <div className="absolute bottom-0 min-h-16 w-full px-8 text-center">
           {done && <p className="animate-rise mx-auto mb-2 flex w-fit max-w-xs items-center gap-2 rounded-full border border-live/30 bg-glass-strong py-1.5 pl-1.5 pr-4 text-sm font-medium shadow-lg backdrop-blur-xl"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-live text-[12px] text-live-foreground">✓</span><span className="truncate">{done}</span></p>}
           {call.error && <p role="alert" className="mx-auto max-w-xs rounded-2xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{call.error}</p>}
