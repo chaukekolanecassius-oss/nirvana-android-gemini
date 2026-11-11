@@ -7,9 +7,12 @@
     "android-preview": {
       "distribution": "internal",
       "node": "24.22.2",
+      "env": {
+        "NIRVANA_APP_URL": "https://nirvana-android.expo.app"
+      },
       "android": {
         "withoutCredentials": true,
-        "image": "latest",
+        "image": "ubuntu-26.04-jdk-17-ndk-r27b-sdk-57",
         "buildType": "apk",
         "config": "capacitor-android.yml"
       }

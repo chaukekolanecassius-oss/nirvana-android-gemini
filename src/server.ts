@@ -67,6 +67,14 @@ export default {
       if (new URL(request.url).pathname === "/api/live") {
         return new Response("WebSocket required", { status: 426 });
       }
+      if (new URL(request.url).pathname === "/api/live-session") {
+        const { createEphemeralSession } = await import("./lib/gemini-ephemeral.server");
+        return createEphemeralSession(request);
+      }
+      if (new URL(request.url).pathname === "/api/live-tool") {
+        const { executeEphemeralTool } = await import("./lib/gemini-ephemeral.server");
+        return executeEphemeralTool(request);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

@@ -47,3 +47,4 @@ android/app/build/
 *.tsbuildinfo
 .workspace/
 .lovable/
+.expo-hosting/

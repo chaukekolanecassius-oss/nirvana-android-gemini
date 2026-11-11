@@ -9,8 +9,16 @@ build:
         name: Sync the hosted Nirvana address
         command: npm run android:sync
     - run:
+        name: Install required Java 21 toolchain
+        command: |
+          sudo apt-get update -qq
+          sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y openjdk-21-jdk-headless
+    - run:
         name: Build the existing Android shell
         command: |
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
           cd android
           chmod +x gradlew
           ./gradlew :app:assembleDebug --no-daemon

@@ -2,6 +2,8 @@ import { accountHeaders } from "./account";
 import { personaPrompt } from "./nirvana-persona";
 import { encodePcm16, decodePcm16 } from "./pcm-audio";
 import type { LiveEvent } from "@/hooks/use-live-voice";
+import { createEphemeralVoiceTransport } from "./ephemeral-voice-client";
+import type { VoiceTransport } from "./voice-transport";
 
 export function createLiveVoice(options: {
   url: string;
@@ -10,7 +12,7 @@ export function createLiveVoice(options: {
   onEvent: (event: LiveEvent) => void;
 }) {
   let state: "idle" | "starting" | "active" | "stopping" | "closed" = "idle";
-  let socket: WebSocket | undefined, microphone: MediaStream | undefined;
+  let socket: WebSocket | VoiceTransport | undefined, microphone: MediaStream | undefined;
   let context: AudioContext | undefined, recorder: AudioWorkletNode | undefined;
   let destination: MediaStreamAudioDestinationNode | undefined,
     source: MediaStreamAudioSourceNode | undefined,
@@ -153,7 +155,10 @@ export function createLiveVoice(options: {
       await resumePlayback();
       const headers = await accountHeaders();
       if (state !== "starting") return;
-      socket = new WebSocket(options.url);
+      socket =
+        import.meta.env["VITE_DIRECT_GEMINI_VOICE"] === "1"
+          ? createEphemeralVoiceTransport(headers)
+          : new WebSocket(options.url);
       deadline = setTimeout(
         () => fail("Gemini voice didn't start. Check your connection and server setup."),
         35_000,
@@ -167,7 +172,7 @@ export function createLiveVoice(options: {
           accessToken: headers["Authorization"]?.slice(7),
         });
       };
-      socket.onmessage = ({ data }) => {
+      socket.onmessage = ({ data }: { data: string }) => {
         if (state === "closed") return;
         try {
           const event = JSON.parse(data) as LiveEvent;
